@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/PageHeader";
+
+export const metadata: Metadata = {
+  title: "Espace client",
+  description:
+    "Connectez-vous à votre espace client CMS Confort pour gérer vos réservations et suivre vos prestations de ménage.",
+};
 
 export default function ProfilPage() {
   return (

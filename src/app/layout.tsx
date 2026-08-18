@@ -2,9 +2,23 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CMS Confort — Ménage & Services Hôteliers",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://cms-confort.vercel.app"
+  ),
+  title: {
+    default: "CMS Confort — Ménage & Services Hôteliers",
+    template: "%s — CMS Confort",
+  },
   description:
     "Services professionnels de ménage à domicile, nettoyage Airbnb, entretien hôtelier. Paris & Île-de-France.",
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "CMS Confort",
+    title: "CMS Confort — Ménage & Services Hôteliers",
+    description:
+      "Votre confort, notre priorité. Ménage à domicile, nettoyage Airbnb, entretien hôtelier à Paris & Île-de-France.",
+  },
 };
 
 export const viewport: Viewport = {

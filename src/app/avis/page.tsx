@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/PageHeader";
+
+export const metadata: Metadata = {
+  title: "Avis clients",
+  description:
+    "Découvrez les avis de nos clients : ménage à domicile, nettoyage Airbnb, entretien hôtelier. Note moyenne de 4.9/5. CMS Confort — Paris & Île-de-France.",
+};
 
 const reviews = [
   { name: "Sophie L.", rating: 5, text: "Équipe très professionnelle et ponctuelle. Mon appartement est impeccable après chaque passage. Je recommande !" },

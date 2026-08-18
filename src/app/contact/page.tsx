@@ -15,11 +15,23 @@ const contactItems = [
 export default function ContactPage() {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (name.trim() && message.trim()) setSent(true);
+    if (name.trim().length < 2 || message.trim().length < 5) return;
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), message: message.trim() }),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -27,6 +39,16 @@ export default function ContactPage() {
       <PageHeader title="Contactez-nous" showBack />
 
       <div className="app-container py-6 lg:py-12">
+        {/* Honeypot anti-spam (hidden from humans) */}
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          className="absolute -left-[9999px] top-0 w-px h-px opacity-0"
+          aria-hidden="true"
+        />
+
         {/* Desktop back button + title */}
         <div className="hidden lg:flex lg:items-center lg:gap-4 lg:mb-10">
           <a href="/accueil" className="text-navy/50 hover:text-navy transition-colors">
@@ -62,7 +84,7 @@ export default function ContactPage() {
           </div>
 
           {/* Contact Form */}
-          {sent ? (
+          {status === "sent" ? (
             <div className="text-center py-10 lg:py-16 lg:flex lg:flex-col lg:justify-center">
               <div className="w-14 h-14 lg:w-16 lg:h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4A9C5D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -83,9 +105,16 @@ export default function ContactPage() {
                 <textarea id="message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Décrivez votre besoin..." rows={4} required
                   className="w-full bg-surface-gray border border-black/5 rounded-input px-4 py-3 text-sm text-navy placeholder:text-muted-light focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all resize-none"/>
               </div>
-              <button type="submit"
-                className="bg-gold hover:bg-gold-dark active:scale-[0.98] text-white font-semibold py-4 px-6 rounded-btn text-sm lg:text-base transition-all shadow-md shadow-gold/20 min-h-[52px]">
-                ENVOYER LE MESSAGE
+              {status === "error" && (
+                <p className="text-sm text-red-600 font-medium text-center" role="alert">
+                  Une erreur est survenue. Veuillez réessayer.
+                </p>
+              )}
+              <button type="submit" disabled={status === "sending"}
+                className={`bg-gold text-white font-semibold py-4 px-6 rounded-btn text-sm lg:text-base transition-all shadow-md shadow-gold/20 min-h-[52px] ${
+                  status === "sending" ? "opacity-50 cursor-not-allowed" : "hover:bg-gold-dark active:scale-[0.98]"
+                }`}>
+                {status === "sending" ? "ENVOI EN COURS…" : "ENVOYER LE MESSAGE"}
               </button>
             </form>
           )}

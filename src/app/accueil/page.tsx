@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import BottomNav from "@/components/BottomNav";
 import Logo from "@/components/Logo";
 import { IconStar, IconClean, IconClock, IconDiscretion, IconHome, IconAirbnb, IconHotel, IconIron, IconCalendar, IconEdit, IconLocation, IconPhoneSmall, IconArrowRight } from "@/components/Icons";
+
+export const metadata: Metadata = {
+  title: "CMS Confort — Ménage & Services Hôteliers à Paris",
+  description:
+    "Votre confort, notre priorité. Ménage à domicile, nettoyage Airbnb, entretien hôtelier, repassage. Professionnels qualifiés à Paris & Île-de-France.",
+};
 
 const values = [
   { Icon: IconStar, label: "Professionnalisme" },

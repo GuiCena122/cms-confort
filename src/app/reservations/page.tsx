@@ -22,6 +22,8 @@ export default function ReservationsPage() {
   const [selectedService, setSelectedService] = useState<string | null>(null);
   const [form, setForm] = useState({ adresse: "", date: "", heure: "", frequence: "Ponctuelle", instructions: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const updateForm = (field: string, value: string) => setForm((prev) => ({ ...prev, [field]: value }));
 
@@ -31,9 +33,34 @@ export default function ReservationsPage() {
     return true;
   };
 
+  const submitReservation = async () => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/reservations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service: selectedService,
+          adresse: form.adresse,
+          date: form.date,
+          heure: form.heure,
+          frequence: form.frequence,
+          instructions: form.instructions,
+        }),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setSubmitted(true);
+    } catch {
+      setSubmitError("Une erreur est survenue. Veuillez réessayer.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleContinue = () => {
     if (currentStep < 3) setCurrentStep((s) => s + 1);
-    else setSubmitted(true);
+    else submitReservation();
   };
 
   return (
@@ -41,6 +68,16 @@ export default function ReservationsPage() {
       <PageHeader title="Réserver une prestation" showBack />
 
       <div className="app-container py-6 lg:py-12">
+        {/* Honeypot anti-spam (hidden from humans) */}
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          className="absolute -left-[9999px] top-0 w-px h-px opacity-0"
+          aria-hidden="true"
+        />
+
         {/* Desktop: back button + title */}
         <div className="hidden lg:flex lg:items-center lg:gap-4 lg:mb-10">
           <a href="/accueil" className="text-navy/50 hover:text-navy transition-colors">
@@ -184,18 +221,28 @@ export default function ReservationsPage() {
             )}
 
             {/* Bottom actions */}
+            {submitError && (
+              <p className="text-sm text-red-600 font-medium mt-4 text-center" role="alert">
+                {submitError}
+              </p>
+            )}
             <div className={`mt-8 flex gap-3 ${currentStep === 3 ? "lg:col-span-full" : ""}`}>
               {currentStep > 1 && (
                 <button onClick={() => setCurrentStep((s) => s - 1)}
-                  className="flex-1 lg:flex-none lg:px-10 bg-surface-gray hover:bg-gray-200 text-navy font-semibold py-4 px-6 rounded-btn text-sm lg:text-base transition-all active:scale-[0.98] min-h-[52px]">
+                  disabled={isSubmitting}
+                  className="flex-1 lg:flex-none lg:px-10 bg-surface-gray hover:bg-gray-200 text-navy font-semibold py-4 px-6 rounded-btn text-sm lg:text-base transition-all active:scale-[0.98] min-h-[52px] disabled:opacity-40">
                   Retour
                 </button>
               )}
-              <button onClick={handleContinue} disabled={!canContinue()}
+              <button onClick={handleContinue} disabled={!canContinue() || isSubmitting}
                 className={`flex-1 bg-gold text-white font-semibold py-4 px-6 rounded-btn text-sm lg:text-base transition-all active:scale-[0.98] min-h-[52px] ${
-                  canContinue() ? "hover:bg-gold-dark shadow-md shadow-gold/20" : "opacity-40 cursor-not-allowed"
+                  canContinue() && !isSubmitting ? "hover:bg-gold-dark shadow-md shadow-gold/20" : "opacity-40 cursor-not-allowed"
                 }`}>
-                {currentStep === 3 ? "CONFIRMER LA RÉSERVATION" : "CONTINUER"}
+                {isSubmitting
+                  ? "ENVOI EN COURS…"
+                  : currentStep === 3
+                  ? "CONFIRMER LA RÉSERVATION"
+                  : "CONTINUER"}
               </button>
             </div>
           </div>

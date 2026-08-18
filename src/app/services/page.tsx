@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/PageHeader";
+
+export const metadata: Metadata = {
+  title: "Nos services",
+  description:
+    "Ménage à domicile, nettoyage Airbnb, entretien hôtelier, repassage, nettoyage après travaux et déménagement. CMS Confort — Paris & Île-de-France.",
+};
 
 const allServices = [
   { title: "Ménage à domicile", desc: "Entretien régulier ou ponctuel de votre intérieur par des professionnels qualifiés, avec produits fournis." },
